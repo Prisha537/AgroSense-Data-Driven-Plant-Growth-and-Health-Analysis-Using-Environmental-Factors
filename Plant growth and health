@@ -1,0 +1,192 @@
+# =========================================================
+# 🌿 SMART PLANT GROWTH PROJECT 
+# =========================================================
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, confusion_matrix, mean_squared_error, r2_score
+
+from scipy.stats import norm
+
+# -------------------------------
+# 1. DATA GENERATION
+# -------------------------------
+np.random.seed(42)
+
+df = pd.DataFrame({
+    "Temperature": np.random.randint(20, 40, 100),
+    "Humidity": np.random.randint(40, 90, 100),
+    "Soil_Moisture": np.random.randint(10, 60, 100),
+    "Sunlight_Hours": np.random.randint(4, 12, 100),
+    "Water_Level": np.random.randint(1, 10, 100),
+    "Fertilizer_Usage": np.random.randint(1, 5, 100),
+    "Growth_Rate": np.random.uniform(0.5, 5.0, 100)
+})
+
+print("\n🌱 FULL DATASET PREVIEW:\n")
+print(df)
+
+# -------------------------------
+# 2. DATA CLEANING
+# -------------------------------
+print("\n🌱 INTRODUCING MISSING VALUES...\n")
+
+df.iloc[5, 2] = np.nan
+df.iloc[20, 4] = np.nan
+
+print("Missing Values BEFORE:\n", df.isnull().sum())
+
+df.fillna(df.mean(numeric_only=True), inplace=True)
+
+print("\nMissing Values AFTER:\n", df.isnull().sum())
+
+# -------------------------------
+# 3. DATA FILTERING
+# -------------------------------
+print("\n🌱 FILTERING CONDITIONS:\n")
+
+high_growth = df[df["Growth_Rate"] > 3]
+low_moisture = df[df["Soil_Moisture"] < 20]
+
+print("High Growth Plants Count:", len(high_growth))
+print("Low Moisture Plants Count:", len(low_moisture))
+
+# -------------------------------
+# 4. STATISTICAL SUMMARY
+# -------------------------------
+print("\n🌱 DESCRIPTIVE STATISTICS:\n")
+print(df.describe())
+
+# -------------------------------
+# 5. VISUALIZATIONS
+# -------------------------------
+
+# Histogram
+plt.figure()
+df["Growth_Rate"].hist(bins=10)
+plt.title("Growth Rate Distribution")
+plt.xlabel("Growth Rate")
+plt.ylabel("Frequency")
+plt.show()
+
+# Boxplot
+plt.figure()
+sns.boxplot(data=df[["Temperature", "Humidity", "Soil_Moisture"]])
+plt.title("Environmental Factors Spread")
+plt.show()
+
+# Heatmap
+plt.figure(figsize=(8,6))
+sns.heatmap(df.corr(), annot=True, cmap="coolwarm")
+plt.title("Correlation Heatmap")
+plt.show()
+
+# -------------------------------
+# 6. LINEAR REGRESSION
+# -------------------------------
+print("\n🌱 LINEAR REGRESSION ANALYSIS:\n")
+
+X = df[["Temperature", "Humidity", "Soil_Moisture", "Sunlight_Hours"]]
+y = df["Growth_Rate"]
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Predicted Growth Values:\n", y_pred[:10])
+print("Actual Growth Values:\n", y_test.values[:10])
+
+print("MSE:", mean_squared_error(y_test, y_pred))
+print("R2 Score:", r2_score(y_test, y_pred))
+
+# Scatter plot
+plt.figure()
+plt.scatter(y_test, y_pred)
+plt.title("Actual vs Predicted Growth")
+plt.xlabel("Actual")
+plt.ylabel("Predicted")
+plt.show()
+
+# -------------------------------
+# 7. LOGISTIC REGRESSION
+# -------------------------------
+print("\n🌱 LOGISTIC REGRESSION ANALYSIS:\n")
+
+df["Healthy"] = (df["Growth_Rate"] > 2.5).astype(int)
+
+X = df[["Temperature", "Humidity", "Soil_Moisture"]]
+y = df["Healthy"]
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.2)
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Predicted Classes:", y_pred[:10])
+print("Actual Classes:", y_test.values[:10])
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+# -------------------------------
+# 8. GROWTH ANALYSIS
+# -------------------------------
+print("\n🌱 GROWTH INSIGHTS:\n")
+
+print("Average Growth Rate:", df["Growth_Rate"].mean())
+print("Maximum Growth Rate:", df["Growth_Rate"].max())
+print("Minimum Growth Rate:", df["Growth_Rate"].min())
+
+# Monthly trend
+df["Month"] = np.random.choice(range(1,13), size=100)
+
+monthly = df.groupby("Month")["Growth_Rate"].mean()
+
+plt.figure()
+monthly.plot(marker='o')
+plt.title("Monthly Growth Trend")
+plt.xlabel("Month")
+plt.ylabel("Growth Rate")
+plt.show()
+
+# -------------------------------
+# 9. Z-TEST
+# -------------------------------
+print("\n🌱 Z-TEST ANALYSIS:\n")
+
+sample = np.random.normal(3, 0.5, 50)
+
+mean = np.mean(sample)
+std = np.std(sample)
+n = len(sample)
+
+z = (mean - 2.5) / (std / np.sqrt(n))
+critical = norm.ppf(0.95)
+
+print("Sample Mean:", mean)
+print("Z-score:", z)
+print("Critical Value:", critical)
+
+if z > critical:
+    print("Result: Reject Null Hypothesis")
+else:
+    print("Result: Accept Null Hypothesis")
+
+# -------------------------------
+# FINAL
+# -------------------------------
+print("\n✅ DETAILED PROJECT EXECUTED SUCCESSFULLY")
